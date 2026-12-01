@@ -3,121 +3,108 @@ define(function () {
     "use strict";
 
     class PageModule {
-        load(oPage) {
-            console.log("[Cognos JS] Page module loaded", oPage);
-
-            // Create a visible diagnostic panel.
+        load() {
             const panel = document.createElement("div");
-            panel.id = "cognos-js-test-panel";
 
             Object.assign(panel.style, {
                 position: "fixed",
-                right: "20px",
-                bottom: "20px",
-                width: "360px",
-                maxHeight: "250px",
+                right: "15px",
+                bottom: "15px",
+                width: "420px",
+                maxHeight: "450px",
                 overflow: "auto",
-                padding: "14px",
+                padding: "12px",
                 background: "#202124",
-                color: "#ffffff",
-                font: "13px monospace",
-                border: "1px solid #777",
-                borderRadius: "8px",
+                color: "#fff",
                 zIndex: "999999",
+                font: "12px monospace",
                 whiteSpace: "pre-wrap",
-                boxShadow: "0 3px 12px rgba(0,0,0,.4)"
+                borderRadius: "8px"
             });
 
-            panel.textContent =
-                "Cognos JS test loaded.\nClick an element in the chart.";
-
+            panel.textContent = "Cognos chart inspector ready.";
             document.body.appendChild(panel);
-
             this.panel = panel;
 
-            // Capture clicks without preventing Cognos interactions.
-            this.handleClick = (event) => {
+            this.inspect = (event) => {
                 if (panel.contains(event.target)) return;
 
-                const target = event.target;
+                let element = event.target;
                 const details = [];
 
-                details.push("CLICK DETECTED");
-                details.push("----------------");
-                details.push("Element: " + target.tagName);
-                details.push("ID: " + (target.id || "(none)"));
-                details.push("Class: " +
-                    (typeof target.className === "string"
-                        ? target.className
-                        : "(non-string)"));
+                details.push("=== CLICKED ELEMENT ===");
+                details.push("Tag: " + element.tagName);
+                details.push("Text: " + (element.textContent || "").trim());
 
-                details.push(
-                    "Text: " +
-                    ((target.textContent || "").trim().slice(0, 150) ||
-                        "(none)")
-                );
+                details.push("\n=== ELEMENT ATTRIBUTES ===");
 
-                details.push("\nAttributes:");
+                let current = element;
 
-                if (target.attributes) {
-                    Array.from(target.attributes).forEach((attr) => {
-                        details.push(attr.name + " = " + attr.value);
+                for (let i = 0; current && i < 6; i++) {
+                    details.push("\n[" + current.tagName + "]");
+
+                    Array.from(current.attributes || []).forEach(attr => {
+                        details.push(attr.name + ": " + attr.value);
                     });
+
+                    current = current.parentElement;
                 }
 
-                // Inspect parent elements too, because chart data
-                // may be attached to an ancestor rather than the target.
-                details.push("\nParent elements:");
+                // Find nearest SVG chart.
+                const svg = element.closest("svg");
 
-                let parent = target.parentElement;
-                let depth = 0;
+                if (svg) {
+                    details.push("\n=== SVG CHART ===");
+                    details.push("ViewBox: " + svg.getAttribute("viewBox"));
+                    details.push("Width: " + svg.getAttribute("width"));
+                    details.push("Height: " + svg.getAttribute("height"));
 
-                while (parent && depth < 5) {
-                    details.push(
-                        parent.tagName +
-                        " | id=" + (parent.id || "-") +
-                        " | class=" +
-                        (typeof parent.className === "string"
-                            ? parent.className
-                            : "-")
+                    const nodes = svg.querySelectorAll(
+                        "path, circle, rect, text, line, polyline"
                     );
 
-                    parent = parent.parentElement;
-                    depth++;
+                    details.push("\n=== CHART ELEMENTS ===");
+                    details.push("Total elements: " + nodes.length);
+
+                    Array.from(nodes).slice(0, 150).forEach((node, index) => {
+                        const attrs = Array.from(node.attributes || [])
+                            .map(a => a.name + "=" + a.value)
+                            .join(" ");
+
+                        const text = (node.textContent || "").trim();
+
+                        details.push(
+                            index + ". " + node.tagName +
+                            " | " + attrs +
+                            (text ? " | text=" + text : "")
+                        );
+                    });
+                } else {
+                    details.push("\nNo SVG ancestor found.");
                 }
 
-                panel.textContent = details.join("\n");
+                // Search chart-related labels and legends.
+                details.push("\n=== VISIBLE CHART TEXT ===");
 
-                console.log("[Cognos JS] Chart click:", {
-                    target: target,
-                    pageX: event.pageX,
-                    pageY: event.pageY
+                const textNodes = document.querySelectorAll(
+                    "svg text, [class*='legend'], [class*='axis']"
+                );
+
+                Array.from(textNodes).slice(0, 100).forEach(node => {
+                    const text = (node.textContent || "").trim();
+                    if (text) details.push(text);
                 });
+
+                this.panel.textContent = details.join("\n");
+                console.log("[Cognos Chart Inspector]", details);
             };
 
-            document.addEventListener("click", this.handleClick, true);
+            document.addEventListener("click", this.inspect, true);
         }
 
-        show(oPage) {
-            console.log("[Cognos JS] Page shown");
-        }
-
-        hide(oPage) {
-            console.log("[Cognos JS] Page hidden");
-        }
-
-        destroy(oPage) {
-            document.removeEventListener(
-                "click",
-                this.handleClick,
-                true
-            );
-
-            if (this.panel) {
-                this.panel.remove();
-            }
-
-            console.log("[Cognos JS] Page module destroyed");
+        destroy() {
+            document.removeEventListener("click", this.inspect, true);
+            this.panel?.remove();
         }
     }
 
