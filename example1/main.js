@@ -1,7 +1,7 @@
 define(
     [
-        "./color_box",
-        "./prompt_reader"
+        "./color_box.js",
+        "./prompt_reader.js"
     ],
     function (createColorBox, createPromptReader) {
         "use strict";
