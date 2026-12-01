@@ -25,13 +25,10 @@ define(function () {
 
             this.select = document.createElement("select");
 
-            [
-                ["Smooth line", "Smooth line"],
-                ["Line", "Line"]
-            ].forEach(([value, text]) => {
+            ["Smooth line", "Line"].forEach(name => {
                 const option = document.createElement("option");
-                option.value = value;
-                option.textContent = text;
+                option.value = name;
+                option.textContent = name;
                 this.select.appendChild(option);
             });
 
@@ -48,84 +45,116 @@ define(function () {
             document.body.appendChild(panel);
             this.panel = panel;
 
-            this.select.addEventListener("change", this.handleChange = () => {
-                this.switchChart();
-            });
+            this.handleChange = () => this.switchChart();
+            this.select.addEventListener("change", this.handleChange);
 
+            this.select.value = "Smooth line";
             this.switchChart();
         }
 
-        getControls(method, name) {
+        getControlsByName(name) {
             try {
-                return Array.from(this.page[method](name) || []);
+                return Array.from(this.page.getControlsByName(name) || []);
             } catch (error) {
                 return [];
             }
         }
 
-        switchChart() {
-            const smoothMatches = this.getControls("getControlsByName", "Smooth line");
-            const lineMatches = this.getControls("getControlsByName", "Line");
+        getControlsByNodeName(nodeName) {
+            try {
+                return Array.from(
+                    this.page.getControlsByNodeName(nodeName) || []
+                );
+            } catch (error) {
+                return [];
+            }
+        }
 
-            const vizControls = [
-                ...this.getControls("getControlsByNodeName", "viz"),
-                ...this.getControls("getControlsByNodeName", "vizControl")
-            ];
+        describe(control) {
+            if (!control) return "No usable control object found.";
 
-            const smoothChart = smoothMatches.find(Boolean) ||
-                vizControls.find(control => control?.name === "Smooth line");
-
-            const lineChart = lineMatches.find(Boolean) ||
-                vizControls.find(control => control?.name === "Line");
-
-            const describe = control => control ? {
+            return JSON.stringify({
                 name: control.name,
                 nodeName: control.nodeName,
                 setDisplay: typeof control.setDisplay,
                 setVisible: typeof control.setVisible,
-                hasElement: Boolean(control.element)
-            } : null;
+                hasElement: Boolean(control.element),
+                elementTag: control.element?.tagName || null
+            }, null, 2);
+        }
+
+        findChart(name, nodeControls) {
+            const namedControls = this.getControlsByName(name);
+            const namedMatch = namedControls.find(Boolean);
+
+            if (namedMatch) {
+                return { control: namedMatch, matches: namedControls };
+            }
+
+            const nodeMatch = nodeControls.find(control =>
+                control && control.name === name
+            );
+
+            return { control: nodeMatch, matches: namedControls };
+        }
+
+        setControlDisplay(control, visible) {
+            if (typeof control.setDisplay === "function") {
+                control.setDisplay(visible);
+                return;
+            }
+
+            if (typeof control.setVisible === "function") {
+                control.setVisible(visible);
+                return;
+            }
+
+            if (control.element?.style) {
+                control.element.style.display = visible ? "" : "none";
+                return;
+            }
+
+            throw new Error(
+                `Control "${control.name}" has no setDisplay(), setVisible(), or usable element.style.`
+            );
+        }
+
+        switchChart() {
+            const nodeControls = [
+                ...this.getControlsByNodeName("viz"),
+                ...this.getControlsByNodeName("vizControl")
+            ];
+
+            const smoothResult = this.findChart("Smooth line", nodeControls);
+            const lineResult = this.findChart("Line", nodeControls);
+
+            const smoothChart = smoothResult.control;
+            const lineChart = lineResult.control;
 
             if (!smoothChart || !lineChart) {
                 this.output.textContent =
-                    "Chart lookup failed.\n\n" +
-                    `Smooth line matches: ${smoothMatches.length}\n` +
-                    `Line matches: ${lineMatches.length}\n\n` +
-                    "Smooth line control:\n" +
-                    JSON.stringify(describe(smoothChart), null, 2) +
-                    "\n\nLine control:\n" +
-                    JSON.stringify(describe(lineChart), null, 2) +
-                    "\n\nVisualization controls found:\n" +
-                    (vizControls.length
-                        ? JSON.stringify(vizControls.map(describe), null, 2)
-                        : "None for node names 'viz' or 'vizControl'.");
+                    "Could not resolve both chart controls.\n\n" +
+                    `Smooth line matches: ${smoothResult.matches.length}\n` +
+                    this.describe(smoothChart) +
+                    "\n\n" +
+                    `Line matches: ${lineResult.matches.length}\n` +
+                    this.describe(lineChart) +
+                    "\n\n" +
+                    `Visualization controls found: ${nodeControls.length}\n` +
+                    nodeControls.map(control => this.describe(control)).join("\n\n");
                 return;
             }
 
             try {
                 const showSmooth = this.select.value === "Smooth line";
 
-                if (typeof smoothChart.setDisplay !== "function") {
-                    throw new Error(
-                        `Smooth line has no setDisplay method. Found: ${typeof smoothChart.setDisplay}`
-                    );
-                }
-
-                if (typeof lineChart.setDisplay !== "function") {
-                    throw new Error(
-                        `Line has no setDisplay method. Found: ${typeof lineChart.setDisplay}`
-                    );
-                }
-
-                smoothChart.setDisplay(showSmooth);
-                lineChart.setDisplay(!showSmooth);
+                this.setControlDisplay(smoothChart, showSmooth);
+                this.setControlDisplay(lineChart, !showSmooth);
 
                 this.output.textContent =
-                    `Showing: ${showSmooth ? "Smooth line" : "Line"}\n\n` +
-                    "Smooth line control:\n" +
-                    JSON.stringify(describe(smoothChart), null, 2) +
-                    "\n\nLine control:\n" +
-                    JSON.stringify(describe(lineChart), null, 2);
+                    `Showing: ${this.select.value}\n\n` +
+                    "Smooth line:\n" + this.describe(smoothChart) +
+                    "\n\nLine:\n" + this.describe(lineChart);
             } catch (error) {
                 this.output.textContent =
                     "Chart switch failed:\n\n" +
@@ -136,10 +165,7 @@ define(function () {
         }
 
         destroy() {
-            if (this.select && this.handleChange) {
-                this.select.removeEventListener("change", this.handleChange);
-            }
-
+            this.select?.removeEventListener("change", this.handleChange);
             this.panel?.remove();
         }
     }
