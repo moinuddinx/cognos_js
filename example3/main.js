@@ -1,4 +1,3 @@
-
 define(function () {
     "use strict";
 
@@ -7,56 +6,72 @@ define(function () {
             const smoothChart = oPage.getControlByName("Smooth line");
             const lineChart = oPage.getControlByName("Line");
 
-            if (!smoothChart || !lineChart) {
-                console.error("Could not find both chart controls.");
-                return;
-            }
-
-            const container = document.createElement("div");
-
-            container.style.cssText = `
-                padding: 12px;
-                margin-bottom: 12px;
-                font-family: Arial, sans-serif;
+            const panel = document.createElement("div");
+            panel.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 25px;
+                z-index: 999999;
+                padding: 12px 16px;
+                background: white;
+                border: 1px solid #ccc;
+                border-radius: 6px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+                font: 14px Arial, sans-serif;
             `;
 
             const label = document.createElement("label");
-            label.textContent = "Select chart: ";
-            label.style.marginRight = "10px";
+            label.textContent = "Chart type: ";
+            label.htmlFor = "chart-type-selector";
 
-            const dropdown = document.createElement("select");
+            const select = document.createElement("select");
+            select.id = "chart-type-selector";
 
-            dropdown.innerHTML = `
-                <option value="smooth">Smooth Line</option>
-                <option value="line">Line</option>
-            `;
+            [
+                { value: "smooth", text: "Smooth line" },
+                { value: "line", text: "Line" }
+            ].forEach(optionData => {
+                const option = document.createElement("option");
+                option.value = optionData.value;
+                option.textContent = optionData.text;
+                select.appendChild(option);
+            });
 
-            dropdown.style.cssText = `
-                padding: 8px;
-                min-width: 160px;
-            `;
+            const status = document.createElement("span");
+            status.style.marginLeft = "10px";
 
-            function updateChart() {
-                const selected = dropdown.value;
+            select.addEventListener("change", () => {
+                try {
+                    const showSmooth = select.value === "smooth";
 
-                smoothChart.setDisplay(selected === "smooth");
-                lineChart.setDisplay(selected === "line");
+                    smoothChart.setVisible(showSmooth);
+                    lineChart.setVisible(!showSmooth);
+
+                    status.textContent = "Showing " +
+                        (showSmooth ? "Smooth line" : "Line");
+                } catch (error) {
+                    status.textContent = "Could not switch charts";
+                    console.error("[Chart selector]", error);
+                }
+            });
+
+            panel.append(label, select, status);
+            document.body.appendChild(panel);
+            this.panel = panel;
+
+            if (!smoothChart || !lineChart) {
+                status.textContent = "Chart control not found";
+                return;
             }
 
-            dropdown.addEventListener("change", updateChart);
-
-            container.append(label, dropdown);
-
-            document.body.prepend(container);
-
-            // Initially show Smooth Line only.
-            updateChart();
-
-            this.container = container;
+            select.value = "smooth";
+            smoothChart.setVisible(true);
+            lineChart.setVisible(false);
+            status.textContent = "Showing Smooth line";
         }
 
         destroy() {
-            this.container?.remove();
+            this.panel?.remove();
         }
     }
 
