@@ -22,52 +22,46 @@ define(function () {
 
             const label = document.createElement("label");
             label.textContent = "Chart type: ";
-            label.htmlFor = "chart-type-selector";
 
             const select = document.createElement("select");
-            select.id = "chart-type-selector";
-
-            [
-                { value: "smooth", text: "Smooth line" },
-                { value: "line", text: "Line" }
-            ].forEach(optionData => {
-                const option = document.createElement("option");
-                option.value = optionData.value;
-                option.textContent = optionData.text;
-                select.appendChild(option);
-            });
+            select.innerHTML = `
+                <option value="smooth">Smooth line</option>
+                <option value="line">Line</option>
+            `;
 
             const status = document.createElement("span");
             status.style.marginLeft = "10px";
-
-            select.addEventListener("change", () => {
-                try {
-                    const showSmooth = select.value === "smooth";
-
-                    smoothChart.setVisible(showSmooth);
-                    lineChart.setVisible(!showSmooth);
-
-                    status.textContent = "Showing " +
-                        (showSmooth ? "Smooth line" : "Line");
-                } catch (error) {
-                    status.textContent = "Could not switch charts";
-                    console.error("[Chart selector]", error);
-                }
-            });
 
             panel.append(label, select, status);
             document.body.appendChild(panel);
             this.panel = panel;
 
             if (!smoothChart || !lineChart) {
-                status.textContent = "Chart control not found";
+                status.textContent =
+                    `Chart not found: ${!smoothChart ? "Smooth line" : "Line"}`;
                 return;
             }
 
+            const showSelectedChart = () => {
+                try {
+                    const showSmooth = select.value === "smooth";
+
+                    smoothChart.setDisplay(showSmooth);
+                    lineChart.setDisplay(!showSmooth);
+
+                    status.textContent =
+                        "Showing " + (showSmooth ? "Smooth line" : "Line");
+                } catch (error) {
+                    status.textContent = error.message || String(error);
+                    console.error("[Chart selector]", error);
+                }
+            };
+
+            select.addEventListener("change", showSelectedChart);
+
+            // Start with the Smooth line chart visible.
             select.value = "smooth";
-            smoothChart.setVisible(true);
-            lineChart.setVisible(false);
-            status.textContent = "Showing Smooth line";
+            showSelectedChart();
         }
 
         destroy() {
