@@ -1,109 +1,138 @@
-
 define(function () {
     "use strict";
 
     class PageModule {
         load() {
-            const panel = document.createElement("div");
+            this.panel = document.createElement("section");
+            this.panel.setAttribute("aria-live", "polite");
 
-            Object.assign(panel.style, {
+            Object.assign(this.panel.style, {
                 position: "fixed",
-                right: "15px",
-                bottom: "15px",
-                width: "420px",
-                maxHeight: "450px",
+                right: "16px",
+                bottom: "16px",
+                width: "340px",
+                maxHeight: "300px",
                 overflow: "auto",
-                padding: "12px",
+                padding: "16px",
                 background: "#202124",
                 color: "#fff",
                 zIndex: "999999",
-                font: "12px monospace",
-                whiteSpace: "pre-wrap",
-                borderRadius: "8px"
+                font: "14px Arial, sans-serif",
+                borderRadius: "8px",
+                boxShadow: "0 4px 16px rgba(0,0,0,.35)"
             });
 
-            panel.textContent = "Cognos chart inspector ready.";
-            document.body.appendChild(panel);
-            this.panel = panel;
+            document.body.appendChild(this.panel);
+            this.showMessage("Chart details", "Click a chart point to inspect it.");
 
-            this.inspect = (event) => {
-                if (panel.contains(event.target)) return;
+            this.handleClick = (event) => {
+                if (this.panel.contains(event.target)) return;
 
-                let element = event.target;
-                const details = [];
+                const svg = event.target.closest?.("svg");
+                if (!svg) return;
 
-                details.push("=== CLICKED ELEMENT ===");
-                details.push("Tag: " + element.tagName);
-                details.push("Text: " + (element.textContent || "").trim());
-
-                details.push("\n=== ELEMENT ATTRIBUTES ===");
-
-                let current = element;
-
-                for (let i = 0; current && i < 6; i++) {
-                    details.push("\n[" + current.tagName + "]");
-
-                    Array.from(current.attributes || []).forEach(attr => {
-                        details.push(attr.name + ": " + attr.value);
-                    });
-
-                    current = current.parentElement;
-                }
-
-                // Find nearest SVG chart.
-                const svg = element.closest("svg");
-
-                if (svg) {
-                    details.push("\n=== SVG CHART ===");
-                    details.push("ViewBox: " + svg.getAttribute("viewBox"));
-                    details.push("Width: " + svg.getAttribute("width"));
-                    details.push("Height: " + svg.getAttribute("height"));
-
-                    const nodes = svg.querySelectorAll(
-                        "path, circle, rect, text, line, polyline"
-                    );
-
-                    details.push("\n=== CHART ELEMENTS ===");
-                    details.push("Total elements: " + nodes.length);
-
-                    Array.from(nodes).slice(0, 150).forEach((node, index) => {
-                        const attrs = Array.from(node.attributes || [])
-                            .map(a => a.name + "=" + a.value)
-                            .join(" ");
-
-                        const text = (node.textContent || "").trim();
-
-                        details.push(
-                            index + ". " + node.tagName +
-                            " | " + attrs +
-                            (text ? " | text=" + text : "")
-                        );
-                    });
-                } else {
-                    details.push("\nNo SVG ancestor found.");
-                }
-
-                // Search chart-related labels and legends.
-                details.push("\n=== VISIBLE CHART TEXT ===");
-
-                const textNodes = document.querySelectorAll(
-                    "svg text, [class*='legend'], [class*='axis']"
+                // Prefer an accessible point or mark over a line or grid element.
+                const point = event.target.closest?.(
+                    'circle, [role="graphics-symbol"], [aria-label], [data-value]'
                 );
+                const target = point && svg.contains(point) ? point : event.target;
 
-                Array.from(textNodes).slice(0, 100).forEach(node => {
-                    const text = (node.textContent || "").trim();
-                    if (text) details.push(text);
-                });
+                // Give Cognos a moment to render its native tooltip after the click.
+                window.setTimeout(() => {
+                    const tooltip = this.findVisibleTooltip();
+                    const label =
+                        target.getAttribute?.("aria-label") ||
+                        target.querySelector?.("title")?.textContent?.trim() ||
+                        target.getAttribute?.("title") ||
+                        "";
 
-                this.panel.textContent = details.join("\n");
-                console.log("[Cognos Chart Inspector]", details);
+                    this.showDetails({
+                        label,
+                        tooltip,
+                        tag: target.tagName?.toLowerCase() || "element",
+                        className:
+                            typeof target.className === "string"
+                                ? target.className
+                                : target.getAttribute?.("class") || ""
+                    });
+                }, 150);
             };
 
-            document.addEventListener("click", this.inspect, true);
+            document.addEventListener("click", this.handleClick, true);
+        }
+
+        findVisibleTooltip() {
+            const candidates = document.querySelectorAll(
+                '[role="tooltip"], [class*="tooltip" i], [class*="popover" i]'
+            );
+
+            for (const element of candidates) {
+                const text = (element.innerText || element.textContent || "")
+                    .replace(/\s+/g, " ")
+                    .trim();
+
+                const rect = element.getBoundingClientRect();
+                const style = window.getComputedStyle(element);
+                const visible =
+                    rect.width > 0 &&
+                    rect.height > 0 &&
+                    style.display !== "none" &&
+                    style.visibility !== "hidden" &&
+                    style.opacity !== "0";
+
+                if (visible && text) return text;
+            }
+
+            return "";
+        }
+
+        showMessage(title, message) {
+            this.panel.replaceChildren();
+
+            const heading = document.createElement("strong");
+            heading.textContent = title;
+            heading.style.display = "block";
+            heading.style.marginBottom = "10px";
+
+            const body = document.createElement("div");
+            body.textContent = message;
+
+            this.panel.append(heading, body);
+        }
+
+        showDetails({ label, tooltip, tag, className }) {
+            this.panel.replaceChildren();
+
+            const heading = document.createElement("strong");
+            heading.textContent = "Selected chart element";
+            heading.style.display = "block";
+            heading.style.marginBottom = "10px";
+            this.panel.appendChild(heading);
+
+            this.addRow("Tooltip", tooltip || "No visible tooltip found");
+            this.addRow("Accessible label", label || "Not provided by the chart");
+            this.addRow("Element", [tag, className].filter(Boolean).join(" "));
+        }
+
+        addRow(name, value) {
+            const row = document.createElement("div");
+            row.style.marginBottom = "8px";
+
+            const label = document.createElement("strong");
+            label.textContent = name + ": ";
+
+            const content = document.createElement("span");
+            content.textContent = value;
+
+            row.append(label, content);
+            this.panel.appendChild(row);
         }
 
         destroy() {
-            document.removeEventListener("click", this.inspect, true);
+            if (this.handleClick) {
+                document.removeEventListener("click", this.handleClick, true);
+            }
+
             this.panel?.remove();
         }
     }
