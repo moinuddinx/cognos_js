@@ -8,7 +8,7 @@ define(
 
         class PageModule {
             load(oPage) {
-                this.cleanupColorBox = createColorBox();
+                this.cleanupColorBox = createColorBox(oPage);
                 this.cleanupPromptReader = createPromptReader(oPage);
             }
 

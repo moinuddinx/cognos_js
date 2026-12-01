@@ -1,7 +1,7 @@
 define(function () {
     "use strict";
 
-    return function createColorBox() {
+    return function createColorBox(oPage) {
         const container = document.createElement("div");
 
         container.style.cssText = `
@@ -19,7 +19,7 @@ define(function () {
         `;
 
         const heading = document.createElement("h3");
-        heading.textContent = "Color Controller";
+        heading.textContent = "Prompt Color Preview";
 
         const box = document.createElement("div");
         box.style.cssText = `
@@ -29,51 +29,41 @@ define(function () {
             border: 1px solid #999;
         `;
 
-        const pickerLabel = document.createElement("label");
-        pickerLabel.textContent = "Choose a color: ";
-        pickerLabel.style.display = "block";
-
-        const picker = document.createElement("input");
-        picker.type = "color";
-        picker.value = "#000000";
-
-        const hexLabel = document.createElement("label");
-        hexLabel.textContent = " Hex value: ";
-        hexLabel.style.display = "block";
-        hexLabel.style.marginTop = "10px";
-
-        const hexInput = document.createElement("input");
-        hexInput.type = "text";
-        hexInput.value = "#000000";
-        hexInput.maxLength = 7;
-        hexInput.placeholder = "#RRGGBB";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Apply Cognos prompt color";
 
         const message = document.createElement("p");
+        message.textContent = "Enter a color in the Cognos prompt, then click Apply.";
 
-        function updateColor(color) {
-            box.style.backgroundColor = color;
-            picker.value = color;
-            hexInput.value = color;
-            message.textContent = "Current color: " + color;
-        }
+        button.addEventListener("click", () => {
+            try {
+                const prompt = oPage
+                    .getAllPromptControls()
+                    .find(control => control.parameter === "input_color");
 
-        picker.addEventListener("input", () => {
-            updateColor(picker.value);
-        });
+                if (!prompt) {
+                    message.textContent = 'Prompt parameter "input_color" was not found.';
+                    return;
+                }
 
-        hexInput.addEventListener("input", () => {
-            const color = hexInput.value.trim();
+                const values = prompt.getValues();
+                const color = values?.[0]?.use;
 
-            if (/^#[0-9a-fA-F]{6}$/.test(color)) {
-                updateColor(color);
-            } else {
-                message.textContent = "Enter a hex color like #ff0000.";
+                if (!color || !/^#[0-9a-fA-F]{6}$/.test(color)) {
+                    message.textContent = "Enter a valid color such as #aabbcc in the Cognos prompt.";
+                    return;
+                }
+
+                box.style.backgroundColor = color;
+                message.textContent = "Box color updated to " + color;
+            } catch (error) {
+                message.textContent = "Could not read the Cognos prompt value.";
+                console.error("[Prompt Color Preview]", error);
             }
         });
 
-        pickerLabel.appendChild(picker);
-        hexLabel.appendChild(hexInput);
-        container.append(heading, box, pickerLabel, hexLabel, message);
+        container.append(heading, box, button, message);
         document.body.appendChild(container);
 
         return function cleanupColorBox() {
