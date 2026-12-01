@@ -3,14 +3,15 @@ define(function () {
 
     class PageModule {
         load(oPage) {
-            this.oPage = oPage;
-            this.panel = document.createElement("div");
-            this.panel.style.cssText = `
+            this.page = oPage;
+
+            const panel = document.createElement("div");
+            panel.style.cssText = `
                 position: fixed;
                 top: 20px;
                 right: 25px;
                 z-index: 999999;
-                width: 440px;
+                width: 480px;
                 padding: 14px;
                 background: white;
                 border: 1px solid #999;
@@ -23,78 +24,122 @@ define(function () {
             label.textContent = "Chart type: ";
 
             this.select = document.createElement("select");
-            this.select.innerHTML = `
-                <option value="Smooth line">Smooth line</option>
-                <option value="Line">Line</option>
-            `;
+
+            [
+                ["Smooth line", "Smooth line"],
+                ["Line", "Line"]
+            ].forEach(([value, text]) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = text;
+                this.select.appendChild(option);
+            });
 
             this.output = document.createElement("pre");
             this.output.style.cssText = `
                 margin: 10px 0 0;
-                max-height: 220px;
+                max-height: 240px;
                 overflow: auto;
                 white-space: pre-wrap;
                 font: 12px monospace;
             `;
 
-            this.panel.append(label, this.select, this.output);
-            document.body.appendChild(this.panel);
+            panel.append(label, this.select, this.output);
+            document.body.appendChild(panel);
+            this.panel = panel;
 
-            this.inspectAndSwitch();
+            this.select.addEventListener("change", this.handleChange = () => {
+                this.switchChart();
+            });
 
-            this.handleChange = () => this.inspectAndSwitch();
-            this.select.addEventListener("change", this.handleChange);
+            this.switchChart();
         }
 
-        inspectAndSwitch() {
+        getControls(method, name) {
             try {
-                const page = this.oPage;
+                return Array.from(this.page[method](name) || []);
+            } catch (error) {
+                return [];
+            }
+        }
 
-                const smoothMatches = page.getControlsByName("Smooth line");
-                const lineMatches = page.getControlsByName("Line");
+        switchChart() {
+            const smoothMatches = this.getControls("getControlsByName", "Smooth line");
+            const lineMatches = this.getControls("getControlsByName", "Line");
 
-                const visualizations = page.getControlsByNodeName("viz");
+            const vizControls = [
+                ...this.getControls("getControlsByNodeName", "viz"),
+                ...this.getControls("getControlsByNodeName", "vizControl")
+            ];
 
-                const smoothChart = smoothMatches[0];
-                const lineChart = lineMatches[0];
+            const smoothChart = smoothMatches.find(Boolean) ||
+                vizControls.find(control => control?.name === "Smooth line");
 
-                const found = visualizations.map(control => ({
-                    name: control.name,
-                    nodeName: control.nodeName
-                }));
+            const lineChart = lineMatches.find(Boolean) ||
+                vizControls.find(control => control?.name === "Line");
 
-                if (!smoothChart || !lineChart) {
-                    this.output.textContent =
-                        "Chart lookup failed.\n\n" +
-                        `Smooth line matches: ${smoothMatches.length}\n` +
-                        `Line matches: ${lineMatches.length}\n\n` +
-                        "Visualizations exposed by Cognos:\n" +
-                        (found.length
-                            ? JSON.stringify(found, null, 2)
-                            : "No controls found for node name 'viz'.");
-                    return;
+            const describe = control => control ? {
+                name: control.name,
+                nodeName: control.nodeName,
+                setDisplay: typeof control.setDisplay,
+                setVisible: typeof control.setVisible,
+                hasElement: Boolean(control.element)
+            } : null;
+
+            if (!smoothChart || !lineChart) {
+                this.output.textContent =
+                    "Chart lookup failed.\n\n" +
+                    `Smooth line matches: ${smoothMatches.length}\n` +
+                    `Line matches: ${lineMatches.length}\n\n` +
+                    "Smooth line control:\n" +
+                    JSON.stringify(describe(smoothChart), null, 2) +
+                    "\n\nLine control:\n" +
+                    JSON.stringify(describe(lineChart), null, 2) +
+                    "\n\nVisualization controls found:\n" +
+                    (vizControls.length
+                        ? JSON.stringify(vizControls.map(describe), null, 2)
+                        : "None for node names 'viz' or 'vizControl'.");
+                return;
+            }
+
+            try {
+                const showSmooth = this.select.value === "Smooth line";
+
+                if (typeof smoothChart.setDisplay !== "function") {
+                    throw new Error(
+                        `Smooth line has no setDisplay method. Found: ${typeof smoothChart.setDisplay}`
+                    );
                 }
 
-                const selectedName = this.select.value;
+                if (typeof lineChart.setDisplay !== "function") {
+                    throw new Error(
+                        `Line has no setDisplay method. Found: ${typeof lineChart.setDisplay}`
+                    );
+                }
 
-                smoothChart.setDisplay(selectedName === "Smooth line");
-                lineChart.setDisplay(selectedName === "Line");
+                smoothChart.setDisplay(showSmooth);
+                lineChart.setDisplay(!showSmooth);
 
                 this.output.textContent =
-                    `Showing: ${selectedName}\n\n` +
-                    `Smooth line: ${smoothChart.name} (${smoothChart.nodeName})\n` +
-                    `Line: ${lineChart.name} (${lineChart.nodeName})`;
+                    `Showing: ${showSmooth ? "Smooth line" : "Line"}\n\n` +
+                    "Smooth line control:\n" +
+                    JSON.stringify(describe(smoothChart), null, 2) +
+                    "\n\nLine control:\n" +
+                    JSON.stringify(describe(lineChart), null, 2);
             } catch (error) {
                 this.output.textContent =
                     "Chart switch failed:\n\n" +
                     (error.stack || error.message || String(error));
 
-                console.error("[Cognos chart switch]", error);
+                console.error("[Cognos chart selector]", error);
             }
         }
 
         destroy() {
-            this.select?.removeEventListener("change", this.handleChange);
+            if (this.select && this.handleChange) {
+                this.select.removeEventListener("change", this.handleChange);
+            }
+
             this.panel?.remove();
         }
     }
