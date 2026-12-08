@@ -1,0 +1,217 @@
+{
+  "version": "24.0",
+  "container": "C",
+  "use": [
+    "iBFA84FFD618144AE8DE2C2AC1C57309A"
+  ],
+  "useSpec": [
+    {
+      "identifier": "M1",
+      "type": "file",
+      "storeID": "iA6868E2964074B06A08D82B477BEFA35",
+      "searchPath": "CAMID(\"bid:u:514eb9dd-023b-4a74-bbd6-ec38b8f3f8f6-62f92eb4-c6ed-48d8-ac66-db01e370ae17\")/folder[@name='My Folders']/folder[@name='multiple_dm']/uploadedFile[@name='enrollments.csv']",
+      "ancestors": [
+        {
+          "defaultName": "My Folders",
+          "storeID": ".my_folders"
+        },
+        {
+          "defaultName": "multiple_dm",
+          "storeID": "iB6C7592833FD4F8D90B0FDA71F5BEAE7"
+        }
+      ],
+      "dataCacheExpiry": "0"
+    }
+  ],
+  "expressionLocale": "en-us",
+  "lastModified": "2026-11-30T11:14:29.697Z",
+  "querySubject": [
+    {
+      "ref": [
+        "M1.enrollments_csv"
+      ],
+      "item": [
+        {
+          "queryItem": {
+            "expression": "_row_id",
+            "usage": "identifier",
+            "datatype": "BIGINT",
+            "nullable": false,
+            "regularAggregate": "count",
+            "datatypeCategory": "number",
+            "highlevelDatatype": "integer",
+            "facetDefinition": {
+              "enabled": "automatic"
+            },
+            "identifier": "_row_id",
+            "description": "Represents the row number identifier, as originally found in the uploaded file.",
+            "label": "Row Id",
+            "comment": "Represents the row number identifier, as originally found in the uploaded file.",
+            "hidden": true,
+            "idForExpression": "enrollments_csv._row_id"
+          }
+        },
+        {
+          "queryItem": {
+            "numberOfDistinctValues": "100",
+            "expression": "Enrollment_ID",
+            "usage": "identifier",
+            "datatype": "NVARCHAR(MAX)",
+            "nullable": false,
+            "regularAggregate": "countDistinct",
+            "datatypeCategory": "string",
+            "highlevelDatatype": "string",
+            "facetDefinition": {
+              "enabled": "automatic"
+            },
+            "identifier": "Enrollment_ID",
+            "label": "Enrollment_ID",
+            "idForExpression": "enrollments_csv.Enrollment_ID"
+          }
+        },
+        {
+          "queryItem": {
+            "numberOfDistinctValues": "66",
+            "expression": "Student_ID",
+            "usage": "identifier",
+            "datatype": "NVARCHAR(MAX)",
+            "nullable": false,
+            "regularAggregate": "countDistinct",
+            "datatypeCategory": "string",
+            "highlevelDatatype": "string",
+            "facetDefinition": {
+              "enabled": "automatic"
+            },
+            "identifier": "Student_ID",
+            "label": "Student_ID",
+            "idForExpression": "enrollments_csv.Student_ID"
+          }
+        },
+        {
+          "queryItem": {
+            "numberOfDistinctValues": "10",
+            "expression": "Course_Code",
+            "usage": "identifier",
+            "datatype": "NVARCHAR(MAX)",
+            "nullable": false,
+            "regularAggregate": "countDistinct",
+            "datatypeCategory": "string",
+            "highlevelDatatype": "string",
+            "facetDefinition": {
+              "enabled": "automatic"
+            },
+            "identifier": "Course_Code",
+            "label": "Course_Code",
+            "idForExpression": "enrollments_csv.Course_Code"
+          }
+        },
+        {
+          "queryItem": {
+            "numberOfDistinctValues": "10",
+            "expression": "Course_Name",
+            "usage": "attribute",
+            "datatype": "NVARCHAR(MAX)",
+            "nullable": false,
+            "regularAggregate": "countDistinct",
+            "datatypeCategory": "string",
+            "highlevelDatatype": "string",
+            "facetDefinition": {
+              "enabled": "automatic"
+            },
+            "identifier": "Course_Name",
+            "label": "Course_Name",
+            "idForExpression": "enrollments_csv.Course_Name"
+          }
+        },
+        {
+          "queryItem": {
+            "numberOfDistinctValues": "4",
+            "expression": "Semester",
+            "usage": "identifier",
+            "datatype": "NVARCHAR(MAX)",
+            "nullable": false,
+            "regularAggregate": "countDistinct",
+            "datatypeCategory": "string",
+            "highlevelDatatype": "string",
+            "facetDefinition": {
+              "enabled": "automatic"
+            },
+            "identifier": "Semester",
+            "label": "Semester",
+            "idForExpression": "enrollments_csv.Semester"
+          }
+        },
+        {
+          "queryItem": {
+            "numberOfDistinctValues": "2",
+            "expression": "Credits",
+            "usage": "fact",
+            "datatype": "BIGINT",
+            "nullable": false,
+            "regularAggregate": "total",
+            "datatypeCategory": "number",
+            "highlevelDatatype": "integer",
+            "facetDefinition": {
+              "enabled": "false"
+            },
+            "identifier": "Credits",
+            "label": "Credits",
+            "idForExpression": "enrollments_csv.Credits"
+          }
+        },
+        {
+          "queryItem": {
+            "numberOfDistinctValues": "18",
+            "expression": "Grade_Points",
+            "usage": "fact",
+            "datatype": "DOUBLE",
+            "nullable": false,
+            "regularAggregate": "average",
+            "datatypeCategory": "number",
+            "highlevelDatatype": "decimal",
+            "facetDefinition": {
+              "enabled": "false"
+            },
+            "identifier": "Grade_Points",
+            "label": "Grade_Points",
+            "idForExpression": "enrollments_csv.Grade_Points"
+          }
+        }
+      ],
+      "rowCount": 100,
+      "dataCacheExpiry": "0",
+      "identifier": "enrollments_csv",
+      "label": "enrollments.csv",
+      "propertyOverride": [
+        "NEW"
+      ],
+      "idForExpression": "enrollments_csv"
+    }
+  ],
+  "metadataTreeView": [
+    {
+      "folderItem": [
+        {
+          "ref": "enrollments_csv"
+        }
+      ]
+    }
+  ],
+  "parameterValueSet": [
+    {
+      "identifier": "_default",
+      "propertyOverride": [
+        "NEW"
+      ]
+    }
+  ],
+  "dataRetrievalMode": "liveConnection",
+  "refActiveParameterValueSet": "_default",
+  "identifier": "C_dm_student_enrollments",
+  "label": "dm_student_enrollments",
+  "propertyOverride": [
+    "refActiveParameterValueSet",
+    "identifier",
+    "label"
+  ]
+}
