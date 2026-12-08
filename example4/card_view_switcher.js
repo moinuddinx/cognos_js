@@ -33,6 +33,7 @@ define(function () {
                 selected: Boolean(view.Selected)
             }));
 
+            
             const missingName = this.targets.findIndex(view => !view.name);
             if (!this.targets.length || missingName !== -1) {
                 this.showMessage("Configure Views with a Label and Control name.");
