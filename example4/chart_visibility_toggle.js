@@ -1,5 +1,6 @@
 // PageModule example for hiding/showing example4's dual-axis chart.
-// In Report Authoring, set the chart control's Name to "enrollment_chart".
+// In Report Authoring, set the chart control's Name to "enrollment_chart",
+// then reference this module in the page's Page module property.
 define(function () {
     "use strict";
 
@@ -22,7 +23,8 @@ define(function () {
             this.button.addEventListener("click", this.handleClick);
             document.body.appendChild(this.button);
 
-            if (!this.chart || typeof this.chart.setDisplay !== "function") {
+            if (!this.chart || typeof this.chart.setDisplay !== "function" ||
+                typeof this.chart.getDisplay !== "function") {
                 this.button.disabled = true;
                 this.button.textContent = 'Name the chart control "enrollment_chart"';
                 console.warn(

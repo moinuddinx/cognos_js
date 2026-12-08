@@ -1,6 +1,6 @@
 // PageModule example for example4's enrollment report.
 // Add a prompt named "semester_prompt" to the report and set its parameter
-// to Semester before referencing this module from the report page.
+// to Semester, then reference this module in the page's Page module property.
 define(function () {
     "use strict";
  
@@ -8,7 +8,6 @@ define(function () {
     
     class PageModule {
         load(oPage) {
-            this.oPage = oPage;
             this.prompt = oPage.getControlByName("semester_prompt");
             this.root = document.createElement("aside");
             this.root.setAttribute("aria-live", "polite");
@@ -43,6 +42,10 @@ define(function () {
         describeSelection() {
             if (!this.prompt) {
                 return 'Add a Cognos prompt named "semester_prompt" to show the selected semester.';
+            }
+
+            if (typeof this.prompt.getValues !== "function") {
+                return 'The "semester_prompt" control does not expose getValues().';
             }
 
             const selected = this.prompt.getValues().map(value => value.display || value.use);

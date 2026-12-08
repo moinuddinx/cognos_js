@@ -1,0 +1,101 @@
+Enrollment_ID,Student_ID,Course_Code,Course_Name,Semester,Credits,Grade_Points
+E001,S080,CS101,Intro to Algorithms,Spring 2025,4,3.7
+E002,S067,CS204,Database Systems,Fall 2023,4,3.9
+E003,S085,CS301,Machine Learning,Fall 2023,4,3.9
+E004,S081,MATH101,Linear Algebra,Spring 2025,3,3.8
+E005,S020,MATH205,Probability Theory,Spring 2024,4,2.9
+E006,S058,PHYS201,Quantum Mechanics,Spring 2025,4,2.4
+E007,S085,DS101,Statistical Modeling,Spring 2024,4,3.0
+E008,S011,DS202,Data Engineering,Spring 2025,3,3.8
+E009,S052,BIO101,Cell Biology,Spring 2025,3,3.2
+E010,S066,ECON101,Microeconomics,Spring 2024,3,2.6
+E011,S075,CS101,Intro to Algorithms,Fall 2023,3,3.1
+E012,S039,CS204,Database Systems,Fall 2024,4,3.5
+E013,S028,CS301,Machine Learning,Spring 2025,3,3.4
+E014,S054,MATH101,Linear Algebra,Fall 2023,3,3.8
+E015,S093,MATH205,Probability Theory,Spring 2025,4,2.8
+E016,S024,PHYS201,Quantum Mechanics,Spring 2024,4,3.8
+E017,S006,DS101,Statistical Modeling,Spring 2025,3,3.7
+E018,S079,DS202,Data Engineering,Spring 2025,3,3.8
+E019,S015,BIO101,Cell Biology,Fall 2024,4,3.1
+E020,S077,ECON101,Microeconomics,Spring 2024,4,2.8
+E021,S037,CS101,Intro to Algorithms,Fall 2023,3,2.5
+E022,S050,CS204,Database Systems,Fall 2024,3,3.1
+E023,S069,CS301,Machine Learning,Fall 2023,4,3.6
+E024,S036,MATH101,Linear Algebra,Spring 2025,4,2.9
+E025,S029,MATH205,Probability Theory,Spring 2024,3,3.2
+E026,S012,PHYS201,Quantum Mechanics,Fall 2023,4,3.0
+E027,S075,DS101,Statistical Modeling,Fall 2024,3,3.8
+E028,S044,DS202,Data Engineering,Spring 2025,3,3.1
+E029,S021,BIO101,Cell Biology,Fall 2024,4,2.5
+E030,S030,ECON101,Microeconomics,Fall 2024,3,3.2
+E031,S048,CS101,Intro to Algorithms,Spring 2025,3,3.4
+E032,S027,CS204,Database Systems,Spring 2024,4,2.9
+E033,S067,CS301,Machine Learning,Spring 2024,3,3.1
+E034,S005,MATH101,Linear Algebra,Fall 2023,3,2.7
+E035,S022,MATH205,Probability Theory,Fall 2024,3,3.8
+E036,S004,PHYS201,Quantum Mechanics,Spring 2024,3,3.8
+E037,S005,DS101,Statistical Modeling,Fall 2023,4,3.4
+E038,S087,DS202,Data Engineering,Spring 2025,3,3.3
+E039,S091,BIO101,Cell Biology,Spring 2025,3,2.5
+E040,S099,ECON101,Microeconomics,Spring 2024,3,2.8
+E041,S008,CS101,Intro to Algorithms,Fall 2023,3,2.6
+E042,S065,CS204,Database Systems,Fall 2024,3,2.4
+E043,S051,CS301,Machine Learning,Fall 2024,4,3.3
+E044,S036,MATH101,Linear Algebra,Spring 2024,4,2.4
+E045,S095,MATH205,Probability Theory,Spring 2024,4,2.5
+E046,S091,PHYS201,Quantum Mechanics,Spring 2025,3,3.7
+E047,S024,DS101,Statistical Modeling,Fall 2024,4,2.6
+E048,S005,DS202,Data Engineering,Fall 2023,3,3.9
+E049,S061,BIO101,Cell Biology,Fall 2023,4,3.8
+E050,S020,ECON101,Microeconomics,Spring 2025,3,3.0
+E051,S073,CS101,Intro to Algorithms,Spring 2024,3,2.5
+E052,S098,CS204,Database Systems,Spring 2024,3,3.0
+E053,S037,CS301,Machine Learning,Fall 2023,3,3.5
+E054,S071,MATH101,Linear Algebra,Fall 2023,3,2.7
+E055,S070,MATH205,Probability Theory,Spring 2024,4,2.4
+E056,S005,PHYS201,Quantum Mechanics,Spring 2024,3,3.1
+E057,S049,DS101,Statistical Modeling,Spring 2025,4,2.7
+E058,S068,DS202,Data Engineering,Fall 2024,4,2.4
+E059,S008,BIO101,Cell Biology,Fall 2023,3,3.0
+E060,S070,ECON101,Microeconomics,Spring 2024,4,3.6
+E061,S041,CS101,Intro to Algorithms,Fall 2023,4,2.3
+E062,S088,CS204,Database Systems,Fall 2024,3,3.3
+E063,S074,CS301,Machine Learning,Fall 2024,3,3.6
+E064,S097,MATH101,Linear Algebra,Fall 2023,3,3.1
+E065,S046,MATH205,Probability Theory,Fall 2024,4,2.3
+E066,S052,PHYS201,Quantum Mechanics,Spring 2025,4,3.6
+E067,S020,DS101,Statistical Modeling,Fall 2023,4,3.2
+E068,S064,DS202,Data Engineering,Spring 2025,4,2.9
+E069,S063,BIO101,Cell Biology,Fall 2023,4,3.8
+E070,S044,ECON101,Microeconomics,Fall 2023,4,3.9
+E071,S077,CS101,Intro to Algorithms,Spring 2024,4,2.4
+E072,S043,CS204,Database Systems,Fall 2023,3,3.8
+E073,S081,CS301,Machine Learning,Spring 2025,4,4.0
+E074,S067,MATH101,Linear Algebra,Spring 2025,3,3.1
+E075,S043,MATH205,Probability Theory,Fall 2023,4,3.6
+E076,S092,PHYS201,Quantum Mechanics,Fall 2024,4,3.6
+E077,S006,DS101,Statistical Modeling,Spring 2025,3,3.6
+E078,S055,DS202,Data Engineering,Spring 2024,3,3.0
+E079,S012,BIO101,Cell Biology,Fall 2024,3,2.5
+E080,S042,ECON101,Microeconomics,Fall 2024,3,2.5
+E081,S002,CS101,Intro to Algorithms,Fall 2024,4,3.5
+E082,S100,CS204,Database Systems,Fall 2024,4,3.7
+E083,S093,CS301,Machine Learning,Fall 2023,3,2.9
+E084,S022,MATH101,Linear Algebra,Spring 2025,3,2.5
+E085,S042,MATH205,Probability Theory,Spring 2025,3,3.3
+E086,S099,PHYS201,Quantum Mechanics,Spring 2024,3,2.8
+E087,S088,DS101,Statistical Modeling,Fall 2024,4,3.9
+E088,S057,DS202,Data Engineering,Fall 2023,3,3.6
+E089,S077,BIO101,Cell Biology,Fall 2024,4,2.6
+E090,S094,ECON101,Microeconomics,Fall 2023,4,3.2
+E091,S012,CS101,Intro to Algorithms,Spring 2024,4,2.9
+E092,S004,CS204,Database Systems,Fall 2024,3,2.8
+E093,S067,CS301,Machine Learning,Fall 2023,4,3.4
+E094,S062,MATH101,Linear Algebra,Fall 2024,3,3.5
+E095,S036,MATH205,Probability Theory,Spring 2024,4,3.1
+E096,S067,PHYS201,Quantum Mechanics,Fall 2024,3,3.7
+E097,S014,DS101,Statistical Modeling,Fall 2024,4,3.2
+E098,S009,DS202,Data Engineering,Spring 2025,3,2.6
+E099,S097,BIO101,Cell Biology,Fall 2024,3,3.4
+E100,S045,ECON101,Microeconomics,Spring 2025,3,2.6
